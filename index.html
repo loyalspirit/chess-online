@@ -2349,7 +2349,7 @@ function drawSide(topColor){
 }
 function findKing(c){const b=G.chess.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.type==='k'&&p.color===c)return 'abcdefgh'[f]+(8-r);}}
 function tap(sq){
-  if(!canMove())return;
+  if(G.over||!canMove())return;
   const p=G.chess.get(sq);
   if(G.sel){
     const mv=G.chess.moves({square:G.sel,verbose:true}).filter(m=>m.to===sq);
@@ -2367,6 +2367,7 @@ function askPromo(color,cb){
   show('promo',true);
 }
 function doMove(from,to,pr,remote){
+  if(G.over)return false;
   const m=G.chess.move({from,to,promotion:pr||'q'});
   if(!m)return false;
   G.sel=null;G.last={from,to};G.moves.push(m.san);G.log.push(m.san);resetClock();
@@ -2376,6 +2377,7 @@ function doMove(from,to,pr,remote){
   return true;
 }
 function undo(){
+  if(G.mode==='online')return;
   if(G.mode==='cpu'){if(G.busy)return;G.chess.undo();G.chess.undo();G.log=G.chess.history();}
   else if(G.mode==='local'){rebuild(G.log.slice(0,-1));}
   G.sel=null;G.last=null;G.over=false;render();

@@ -170,7 +170,7 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
 <div id="opts" class="hide"><div id="optbox">
  <h2>options</h2>
  <div class="lbl">board colors</div>
- <div class="row" id="thr" style="flex-wrap:wrap"><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#eeeed2 50%,#769656 50%)" onclick="setOpt('theme',0)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#f0d9b5 50%,#b58863 50%)" onclick="setOpt('theme',1)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#dee3e6 50%,#5d7ea0 50%)" onclick="setOpt('theme',2)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#d8d8d8 50%,#6b6b72 50%)" onclick="setOpt('theme',3)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#f0d4d4 50%,#a8383d 50%)" onclick="setOpt('theme',4)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#e3d9f0 50%,#7a5aa8 50%)" onclick="setOpt('theme',5)"></button></div>
+ <div class="row" id="thr" style="flex-wrap:wrap"><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#eeeed2 50%,#769656 50%)" onclick="setOpt('theme',0)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#f0d9b5 50%,#b58863 50%)" onclick="setOpt('theme',1)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#dee3e6 50%,#5d7ea0 50%)" onclick="setOpt('theme',2)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#ebebeb 50%,#858b96 50%)" onclick="setOpt('theme',3)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#f0d4d4 50%,#a8383d 50%)" onclick="setOpt('theme',4)"></button><button class="th" style="flex:1 0 28%;background:linear-gradient(90deg,#e3d9f0 50%,#7a5aa8 50%)" onclick="setOpt('theme',5)"></button></div>
  <div class="lbl">piece size</div>
  <div class="row" id="szr"><button class="alt" onclick="setOpt('size',0)">normal</button><button class="alt" onclick="setOpt('size',1)">large</button></div>
  <div class="lbl">show possible moves</div>
@@ -2173,8 +2173,8 @@ function lvl(n){G.lv=n;document.querySelectorAll('#lv button').forEach(b=>b.clas
 lvl(2);
 
 /* ---- options ---- */
-const THEMES=[['#eeeed2','#769656'],['#f0d9b5','#b58863'],['#dee3e6','#5d7ea0'],['#d8d8d8','#6b6b72'],['#f0d4d4','#a8383d'],['#e3d9f0','#7a5aa8']];
-const ACC=[['#4caf50','#2e7d32','76,175,80','#16231a'],['#d08a45','#9a5f25','208,138,69','#251d15'],['#4a90d9','#2b62a3','74,144,217','#151e29'],['#e5484d','#b8282d','229,72,77','#1d2027'],['#e5484d','#a8272c','229,72,77','#271518'],['#9b6bdd','#6a3fa8','155,107,221','#1e1829']];
+const THEMES=[['#eeeed2','#769656'],['#f0d9b5','#b58863'],['#dee3e6','#5d7ea0'],['#ebebeb','#858b96'],['#f0d4d4','#a8383d'],['#e3d9f0','#7a5aa8']];
+const ACC=[['#4caf50','#2e7d32','76,175,80','#16231a'],['#d08a45','#9a5f25','208,138,69','#251d15'],['#4a90d9','#2b62a3','74,144,217','#151e29'],['#8a909c','#5f6570','138,144,156','#1d2027'],['#e5484d','#a8272c','229,72,77','#271518'],['#9b6bdd','#6a3fa8','155,107,221','#1e1829']];
 const OPT=Object.assign({theme:3,size:0,hints:1,coords:0,sound:1,color:'w',think:3000},(()=>{try{return JSON.parse(localStorage.getItem('chessopt')||'{}')}catch(e){return {}}})());
 if(!OPT.cv){OPT.cv=1;OPT.coords=0;}
 function setOpt(k,v){OPT[k]=v;try{localStorage.setItem('chessopt',JSON.stringify(OPT))}catch(e){}applyOpts();if(G.chess)render();}

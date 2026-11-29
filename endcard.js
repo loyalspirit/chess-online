@@ -62,3 +62,4 @@
   const _onMsg=onMsg;
   window.onMsg=function(m){_onMsg(m);if(m&&m.t==='restart_no'){const e=$i('end');if(e&&!e.classList.contains('hide'))cfgEnd();}};
 })();
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'#endPill{top:8px;bottom:auto;left:50%;transform:translateX(-50%)}'}));

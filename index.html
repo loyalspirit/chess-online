@@ -84,11 +84,33 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .tag{font-size:12px;color:var(--dim);letter-spacing:3px;margin:-2px 0 6px;text-align:center}
+
+.nm{display:flex;align-items:center;gap:8px;min-width:0}
+.av{width:30px;height:30px;border-radius:50%;background:#14161a center/cover no-repeat;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-style:normal;flex:none;overflow:hidden}
+.nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+#chatbox{padding:8px;margin:8px 0}
+#clog{height:130px;overflow-y:auto;text-align:left;font-size:14px;padding:4px;direction:auto;display:flex;flex-direction:column;gap:4px}
+#clog .m{max-width:82%;padding:6px 10px;border-radius:12px;background:#262932;align-self:flex-start;word-break:break-word;user-select:text}
+#clog .m.me{align-self:flex-end;background:var(--acc2);color:#fff}
+#clog .m small{display:block;font-size:10px;opacity:.65}
+#clog .sys{align-self:center;font-size:12px;color:var(--dim)}
+#crow{display:flex;gap:6px;margin-top:6px}
+#crow input{margin:0;font-size:16px;text-align:left;flex:1;min-width:0}
+#crow button{width:auto;margin:0;padding:10px 16px}
+#prof{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:11}
+#prof .pbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;width:min(92vw,400px);max-height:90vh;overflow:auto;text-align:center}
+#avg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+#avg .av{width:46px;height:46px;font-size:26px;cursor:pointer}
+#avg .av.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+#pbig{width:84px;height:84px;font-size:46px;margin:6px auto}
+#pbtn{display:flex;align-items:center;gap:10px;text-align:left}
+#pbtn .av{width:34px;height:34px}
 </style></head><body>
 <div class="top"><h1>CH<b>E</b>SS</h1><button id="gear" class="alt" onclick="showOpts(true)" aria-label="options">&#9881;&#xFE0E;</button></div>
 <div class="wrap">
 <div class="tag">PLAY · ONLINE · VS COMPUTER</div>
 <div id="menu">
+ <div class="card"><button id="pbtn" class="alt" onclick="showProf(true)"><i class="av" id="pav"></i><span id="pnm">set up your profile</span></button></div>
  <div class="card"><div class="lbl">vs computer</div>
   <div class="row" id="lv"><button class="alt" data-l="1" onclick="lvl(1)">easy</button><button class="alt" data-l="2" onclick="lvl(2)">medium</button><button class="alt" data-l="3" onclick="lvl(3)">hard</button></div>
   <button class="pri" onclick="startCpu()">play the computer</button>
@@ -106,10 +128,11 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
 </div>
 <div id="game" class="hide">
  <div id="roomBox" class="card hide"><div class="small">room code, send it to your friend</div><div id="code"></div></div>
- <div class="pl" id="pl1"><span id="top">computer</span><span class="cp" id="cp1"></span><span class="tm" id="cap1"></span></div>
+ <div class="pl" id="pl1"><span class="nm"><i class="av" id="av1"></i><span id="top">computer</span></span><span class="cp" id="cp1"></span><span class="tm" id="cap1"></span></div>
  <div id="board"></div>
- <div class="pl" id="pl2"><span id="bot">you</span><span class="cp" id="cp2"></span><span class="tm" id="cap2"></span></div>
+ <div class="pl" id="pl2"><span class="nm"><i class="av" id="av2"></i><span id="bot">you</span></span><span class="cp" id="cp2"></span><span class="tm" id="cap2"></span></div>
  <div id="status"></div>
+ <div class="card hide" id="chatbox"><div id="clog"></div><div class="row" id="crow"><input id="cin" maxlength="200" placeholder="message" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}"><button class="pri" onclick="sendChat()">send</button></div></div>
  <div class="card" id="mvbox" style="padding:0;margin:8px 0"><div id="mv"></div></div>
  <div class="row"><button class="alt" onclick="flipB()">flip board</button><button class="alt" onclick="undo()" id="ub">undo</button><button class="alt" onclick="goMenu()">menu</button></div>
 </div>
@@ -133,6 +156,15 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
  <button class="pri" onclick="showOpts(false)" style="margin-top:14px">done</button>
 </div></div>
 <div id="end" class="hide"><div id="endbox"><div class="ic" id="eic"></div><h2 id="eh"></h2><p id="ep"></p><button class="pri" id="eagain" onclick="againG()">play again</button><button class="alt" onclick="show('end',false)">view board</button><button class="alt" onclick="show('end',false);goMenu()">menu</button></div></div>
+<div id="prof" class="hide"><div class="pbox"><h2 style="margin:4px 0">profile</h2>
+ <div class="av" id="pbig"></div>
+ <div class="lbl">name</div><input id="pname" maxlength="16" placeholder="your name" autocomplete="off">
+ <div class="lbl">avatar</div><div id="avg"></div>
+ <button class="alt" onclick="document.getElementById('pfile').click()">use a photo</button>
+ <input type="file" id="pfile" accept="image/*" class="hide" onchange="pickPhoto(this)">
+ <button class="pri" onclick="saveProf()" style="margin-top:10px">save</button>
+ <button class="alt" onclick="showProf(false)">cancel</button>
+</div></div>
 <div id="promo" class="hide"><div></div></div>
 <script>
 
@@ -2113,7 +2145,8 @@ lvl(2);
 /* ---- options ---- */
 const THEMES=[['#eeeed2','#769656'],['#f0d9b5','#b58863'],['#dee3e6','#5d7ea0'],['#d8d8d8','#6b6b72'],['#f0d4d4','#a8383d'],['#e3d9f0','#7a5aa8']];
 const ACC=[['#4caf50','#2e7d32','76,175,80','#16231a'],['#d08a45','#9a5f25','208,138,69','#251d15'],['#4a90d9','#2b62a3','74,144,217','#151e29'],['#e5484d','#b8282d','229,72,77','#1d2027'],['#e5484d','#a8272c','229,72,77','#271518'],['#9b6bdd','#6a3fa8','155,107,221','#1e1829']];
-const OPT=Object.assign({theme:3,size:0,hints:1,coords:1,sound:1,color:'w',think:3000},(()=>{try{return JSON.parse(localStorage.getItem('chessopt')||'{}')}catch(e){return {}}})());
+const OPT=Object.assign({theme:3,size:0,hints:1,coords:0,sound:1,color:'w',think:3000},(()=>{try{return JSON.parse(localStorage.getItem('chessopt')||'{}')}catch(e){return {}}})());
+if(!OPT.cv){OPT.cv=1;OPT.coords=0;}
 function setOpt(k,v){OPT[k]=v;try{localStorage.setItem('chessopt',JSON.stringify(OPT))}catch(e){}applyOpts();if(G.chess)render();}
 function applyOpts(){
   const t=THEMES[OPT.theme]||THEMES[0];const r=document.documentElement.style;r.setProperty('--l',t[0]);r.setProperty('--d',t[1]);const a=ACC[OPT.theme]||ACC[3];r.setProperty('--acc',a[0]);r.setProperty('--acc2',a[1]);r.setProperty('--accsh','rgba('+a[2]+',.35)');r.setProperty('--glow',a[3]);r.setProperty('--lastc','rgba('+(OPT.theme===3?'255,214,0':a[2])+',.38)');
@@ -2166,7 +2199,7 @@ function flipB(){G.flipped=!G.flipped;render();}
 function show(id,on){$(id).classList.toggle('hide',!on);}
 function showOnline(){show('onl',true);}
 function goMenu(){leave();show('game',false);show('menu',true);}
-function begin(mode,my){G.flipped=false;G.mode=mode;G.my=my;G.chess=new Chess();G.sel=null;G.moves=[];G.log=[];G.flag=null;G.last=null;G._lk=null;G.endShown=0;show('end',false);G.over=false;G.busy=false;resetClock();sfx('start');show('menu',false);show('game',true);show('roomBox',mode==='online');applyOpts();render();if(mode==='cpu'&&my==='b')setTimeout(cpuMove,350);}
+function begin(mode,my){G.flipped=false;G.mode=mode;G.my=my;G.chess=new Chess();G.sel=null;G.moves=[];G.log=[];G.flag=null;G.last=null;G._lk=null;G.endShown=0;show('end',false);G.over=false;G.busy=false;resetClock();sfx('start');show('menu',false);show('game',true);show('roomBox',mode==='online');show('chatbox',mode==='online');$('clog').innerHTML='';OPP={};applyOpts();render();if(mode==='cpu'&&my==='b')setTimeout(cpuMove,350);}
 function startCpu(){let c=OPT.color;if(c==='r')c=Math.random()<0.5?'w':'b';begin('cpu',c);}
 function startLocal(){begin('local','w');}
 function turn(){return G.chess.turn();}
@@ -2192,9 +2225,10 @@ function render(){
     if(p){const s=document.createElement('span');s.className='pc '+p.color;s.textContent=GL[p.type];d.appendChild(s);}
     d.onclick=()=>tap(sq);d.dataset.sq=sq;el.appendChild(d);
   }
-  let names=G.mode==='cpu'?['computer','you']:G.mode==='online'?['friend','you']:['black','white'];
-  if(G.flipped){names=[names[1],names[0]];}
-  $('top').textContent=names[0];$('bot').textContent=names[1];
+  let names=G.mode==='cpu'?['computer',ME.n||'you']:G.mode==='online'?[OPP.n||'friend',ME.n||'you']:['black','white'];
+  let avs=G.mode==='cpu'?[{a:'cpu'},ME]:G.mode==='online'?[OPP,ME]:[{},{}];
+  if(G.flipped){names=[names[1],names[0]];avs=[avs[1],avs[0]];}
+  $('top').textContent=names[0];$('bot').textContent=names[1];setAv($('av1'),avs[0]);setAv($('av2'),avs[1]);
   const topColor=flip?'w':'b';
   drawSide(topColor);
   
@@ -2205,7 +2239,7 @@ function render(){
   else if(G.chess.in_draw()){G.over=true;st='draw';}
   else{
     if(G.mode==='local')st=t+' to move';
-    else if(G.mode==='online')st=G.conn?(turn()===G.my?'your turn':'friend\'s turn'):'waiting for your friend...';
+    else if(G.mode==='online')st=G.conn?(turn()===G.my?'your turn':(OPP.n||'friend')+'\'s turn'):'waiting for your friend...';
     else st=G.busy?'computer is thinking...':(turn()===G.my?'your turn':'');
     if(G.chess.in_check())st+=' (check)';
   }
@@ -2344,7 +2378,7 @@ function send(o){o.f=CID;o.id=Math.random().toString(36).slice(2,8);const s=JSON
 const seen=new Set();
 function onMsg(m){
   if(m.f===CID||seen.has(m.id))return;seen.add(m.id);
-  if(m.t==='hello'&&G.my==='w'){G.conn=true;resetClock();send({t:'state',h:G.log,r:1});render();}
+  if(m.t==='hello'&&G.my==='w'){G.conn=true;resetClock();send({t:'state',h:G.log,r:1});send({t:'prof',n:ME.n||'',a:ME.a||''});render();}
   else if(m.t==='state'){
     if(m.h.length>G.log.length){
       let ok=true;for(let i=0;i<G.log.length;i++)if(G.log[i]!==m.h[i])ok=false;
@@ -2353,7 +2387,9 @@ function onMsg(m){
     if(G.my==='b'&&!G.conn){G.conn=true;resetClock();}
     render();
   }
-  else if(m.t==='leave'){G.resigned='your friend left the room';render();}
+  else if(m.t==='prof'){OPP=cleanProf(m);if(!m.r)send({t:'prof',n:ME.n||'',a:ME.a||'',r:1});render();}
+  else if(m.t==='chat'){if(typeof m.x==='string'&&m.x.trim()){addChat(m.x.slice(0,200),false);sfx('move');}}
+  else if(m.t==='leave'){G.resigned=(OPP.n||'your friend')+' left the room';render();}
 }
 function rc(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function host(){
@@ -2364,10 +2400,39 @@ function join(){
   const code=$('jc').value.trim().toUpperCase();if(code.length<3){alert('enter the code');return;}
   G._ready=0;G.resigned=null;begin('online','b');G.conn=false;$('code').textContent=code;
   $('status').textContent='joining...';
-  connect(code,()=>{send({t:'hello'});let n=0;const iv=setInterval(()=>{if(G.conn||G.mode!=='online'||++n>8){clearInterval(iv);if(!G.conn&&G.mode==='online')$('status').textContent='no room with this code, check it';return;}send({t:'hello'});},2000);});
+  connect(code,()=>{send({t:'hello'});send({t:'prof',n:ME.n||'',a:ME.a||''});let n=0;const iv=setInterval(()=>{if(G.conn||G.mode!=='online'||++n>8){clearInterval(iv);if(!G.conn&&G.mode==='online')$('status').textContent='no room with this code, check it';return;}send({t:'hello'});},2000);});
 }
 window.addEventListener('beforeunload',()=>{if(G.mode==='online')try{send({t:'leave'})}catch(e){}});
 
+/* ---- profile + chat ---- */
+const AVS=['🦉','🐺','💀','🦇','🕷️','🐉','👻','🐶','🦅','🦂','♞','♚'];
+function cleanProf(m){const n=String(m.n||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,16);let a=String(m.a||'');
+  if(!(/^e:\d+$/.test(a)&&+a.slice(2)<AVS.length)&&!(a.startsWith('data:image/jpeg;base64,')&&a.length<30000&&/^[A-Za-z0-9+\/=,:;a-z]+$/.test(a)))a='';return {n,a};}
+let ME=(()=>{try{return cleanProf(JSON.parse(localStorage.getItem('chessprof')||'{}'))}catch(e){return {n:'',a:''}}})();
+let OPP={};let PTMP={n:'',a:''};
+function setAv(el,p){if(!el)return;el.style.backgroundImage='';el.textContent='';
+  if(p&&p.a==='cpu'){el.textContent='🤖';}
+  else if(p&&p.a&&p.a.startsWith('e:')){el.textContent=AVS[+p.a.slice(2)];}
+  else if(p&&p.a){el.style.backgroundImage='url('+p.a+')';}
+  else if(p&&p.n){el.textContent=p.n[0].toUpperCase();el.style.fontSize='15px';}
+  else{el.textContent='👤';}}
+function menuProf(){setAv($('pav'),ME);$('pnm').textContent=ME.n||'set up your profile';}
+function showProf(on){if(on){PTMP={n:ME.n,a:ME.a};$('pname').value=ME.n;const g=$('avg');g.innerHTML='';AVS.forEach((e,i)=>{const d=document.createElement('i');d.className='av';d.textContent=e;d.onclick=()=>{PTMP.a='e:'+i;drawProf();};g.appendChild(d);});drawProf();}show('prof',on);}
+function drawProf(){setAv($('pbig'),{n:$('pname').value,a:PTMP.a});document.querySelectorAll('#avg .av').forEach((d,i)=>d.classList.toggle('on',PTMP.a==='e:'+i));}
+function pickPhoto(inp){const f=inp.files&&inp.files[0];if(!f)return;const img=new Image(),u=URL.createObjectURL(f);
+  img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d'),m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);PTMP.a=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);drawProf();};
+  img.onerror=()=>alert('could not read this image');img.src=u;inp.value='';}
+function saveProf(){ME=cleanProf({n:$('pname').value,a:PTMP.a});try{localStorage.setItem('chessprof',JSON.stringify(ME))}catch(e){}
+  menuProf();show('prof',false);if(G.mode==='online'&&G.conn)send({t:'prof',n:ME.n,a:ME.a});if(G.chess)render();}
+$('pname').addEventListener('input',drawProf);
+let CT=[];
+function addChat(x,mine){const l=$('clog'),d=document.createElement('div');d.className='m'+(mine?' me':'');
+  const sm=document.createElement('small');sm.textContent=mine?(ME.n||'you'):(OPP.n||'friend');const t=document.createElement('span');t.textContent=x;d.appendChild(sm);d.appendChild(t);l.appendChild(d);l.scrollTop=l.scrollHeight;}
+function sendChat(){const i=$('cin'),x=i.value.trim();if(!x||G.mode!=='online')return;
+  const now=Date.now();CT=CT.filter(t=>now-t<5000);
+  if(CT.length>=4){const l=$('clog'),d=document.createElement('div');d.className='sys';d.textContent='slow down, max 4 messages per 5 seconds';l.appendChild(d);l.scrollTop=l.scrollHeight;return;}
+  CT.push(now);i.value='';addChat(x,true);send({t:'chat',x:x.slice(0,200)});}
+menuProf();
 /* ---- timer: 30s per move, timeout passes the turn ---- */
 function resetClock(){G.tstart=Date.now();}
 function doPass(){const f=G.chess.fen().split(' ');f[1]=f[1]==='w'?'b':'w';f[3]='-';G.chess.load(f.join(' '));G.last=null;}

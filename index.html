@@ -88,6 +88,11 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
 .nm{display:flex;align-items:center;gap:8px;min-width:0}
 .av{width:30px;height:30px;border-radius:50%;background:#14161a center/cover no-repeat;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-style:normal;flex:none;overflow:hidden}
 .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}
+#roomBox{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:5px 0}
+#roomBox .small{margin:0;font-size:12px;white-space:nowrap}
+.codeLine{display:flex;align-items:center;gap:8px;min-width:0}
+#code{font-size:19px;letter-spacing:4px;white-space:nowrap}
+#copyCode{width:auto;margin:0;padding:6px 10px;font-size:12px;border-radius:8px}
 #chatbox{padding:8px;margin:8px 0}
 #clog{height:130px;overflow-y:auto;text-align:left;font-size:14px;padding:4px;direction:auto;display:flex;flex-direction:column;gap:4px}
 #clog .m{max-width:82%;padding:6px 10px;border-radius:12px;background:#262932;align-self:flex-start;word-break:break-word;user-select:text}
@@ -105,6 +110,31 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
 #pbig{width:84px;height:84px;font-size:46px;margin:6px auto}
 #pbtn{display:flex;align-items:center;gap:10px;text-align:left}
 #pbtn .av{width:34px;height:34px}
+@media(max-width:600px) and (max-height:900px){
+ body.online-mode .top{padding-top:6px;height:42px}
+ body.online-mode h1{font-size:18px;letter-spacing:3px}
+ body.online-mode #gear{width:34px;height:34px;font-size:19px}
+ body.online-mode .wrap{padding:2px 10px 8px}
+ body.online-mode #roomBox{padding:4px 8px;margin:3px 0;min-height:34px}
+ body.online-mode #roomBox .small{font-size:11px}
+ body.online-mode #code{font-size:17px;letter-spacing:3px}
+ body.online-mode #copyCode{padding:5px 8px;font-size:11px}
+ body.online-mode .pl{margin:3px 1px;padding:4px 8px;min-height:32px;font-size:13px}
+ body.online-mode .pl .av{width:24px;height:24px;font-size:14px}
+ body.online-mode .pl .cp{font-size:12px}
+ body.online-mode #board{width:min(100%,calc(100dvh - 350px));max-width:452px;margin:0 auto}
+ body.online-mode #status{margin:3px 0 1px;min-height:17px;font-size:13px}
+ body.online-mode #chatbox{padding:5px;margin:3px 0}
+ body.online-mode #clog{height:74px;padding:2px;font-size:12px;gap:3px}
+ body.online-mode #clog .m{padding:4px 7px}
+ body.online-mode #clog .m small{font-size:9px}
+ body.online-mode #crow{gap:5px;margin-top:4px}
+ body.online-mode #crow input{padding:7px 8px;font-size:16px}
+ body.online-mode #crow button{padding:6px 10px;font-size:13px}
+ body.online-mode #mvbox{display:none!important}
+ body.online-mode #game>.row{gap:4px;margin-top:3px}
+ body.online-mode #game>.row button{padding:7px 6px;margin:3px 0;font-size:13px}
+}
 </style></head><body>
 <div class="top"><h1>CH<b>E</b>SS</h1><button id="gear" class="alt" onclick="showOpts(true)" aria-label="options">&#9881;&#xFE0E;</button></div>
 <div class="wrap">
@@ -127,12 +157,12 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
  </div>
 </div>
 <div id="game" class="hide">
- <div id="roomBox" class="card hide"><div class="small">room code, send it to your friend</div><div id="code"></div></div>
+ <div id="roomBox" class="card hide"><div class="small">room code</div><div class="codeLine"><div id="code"></div><button type="button" id="copyCode" class="alt" onclick="copyRoomCode()" aria-label="copy room code">copy</button></div></div>
  <div class="pl" id="pl1"><span class="nm"><i class="av" id="av1"></i><span id="top">computer</span></span><span class="cp" id="cp1"></span><span class="tm" id="cap1"></span></div>
  <div id="board"></div>
  <div class="pl" id="pl2"><span class="nm"><i class="av" id="av2"></i><span id="bot">you</span></span><span class="cp" id="cp2"></span><span class="tm" id="cap2"></span></div>
  <div id="status"></div>
- <div class="card hide" id="chatbox"><div id="clog"></div><div class="row" id="crow"><input id="cin" maxlength="200" placeholder="message" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();sendChat();}"><button class="pri" onclick="sendChat()">send</button></div></div>
+ <div class="card hide" id="chatbox"><div id="clog"></div><div class="row" id="crow"><input id="cin" type="text" maxlength="200" placeholder="message" autocomplete="off" enterkeyhint="send" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();sendChat();}"><button class="pri" onclick="sendChat()">send</button></div></div>
  <div class="card" id="mvbox" style="padding:0;margin:8px 0"><div id="mv"></div></div>
  <div class="row"><button class="alt" onclick="flipB()">flip board</button><button class="alt" onclick="undo()" id="ub">undo</button><button class="alt" onclick="goMenu()">menu</button></div>
 </div>
@@ -2199,7 +2229,7 @@ function flipB(){G.flipped=!G.flipped;render();}
 function show(id,on){$(id).classList.toggle('hide',!on);}
 function showOnline(){show('onl',true);}
 function goMenu(){leave();show('game',false);show('menu',true);}
-function begin(mode,my){G.flipped=false;G.mode=mode;G.my=my;G.chess=new Chess();G.sel=null;G.moves=[];G.log=[];G.flag=null;G.last=null;G._lk=null;G.endShown=0;show('end',false);G.over=false;G.busy=false;resetClock();sfx('start');show('menu',false);show('game',true);show('roomBox',mode==='online');show('chatbox',mode==='online');$('clog').innerHTML='';OPP={};applyOpts();render();if(mode==='cpu'&&my==='b')setTimeout(cpuMove,350);}
+function begin(mode,my){document.body.classList.toggle('online-mode',mode==='online');G.flipped=false;G.mode=mode;G.my=my;G.chess=new Chess();G.sel=null;G.moves=[];G.log=[];G.flag=null;G.last=null;G._lk=null;G.endShown=0;show('end',false);G.over=false;G.busy=false;resetClock();sfx('start');show('menu',false);show('game',true);show('roomBox',mode==='online');show('chatbox',mode==='online');$('clog').innerHTML='';OPP={};applyOpts();render();if(mode==='cpu'&&my==='b')setTimeout(cpuMove,350);}
 function startCpu(){let c=OPT.color;if(c==='r')c=Math.random()<0.5?'w':'b';begin('cpu',c);}
 function startLocal(){begin('local','w');}
 function turn(){return G.chess.turn();}
@@ -2391,6 +2421,7 @@ function onMsg(m){
   else if(m.t==='chat'){if(typeof m.x==='string'&&m.x.trim()){addChat(m.x.slice(0,200),false);sfx('move');}}
   else if(m.t==='leave'){G.resigned=(OPP.n||'your friend')+' left the room';render();}
 }
+async function copyRoomCode(){const code=$('code').textContent.trim(),b=$('copyCode');if(!code)return;try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove();}if(b){const old=b.textContent;b.textContent='copied';setTimeout(()=>{b.textContent=old},1200);}}
 function rc(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function host(){
   const code=rc();G._ready=0;G.resigned=null;begin('online','w');G.conn=false;$('code').textContent=code;
@@ -2467,4 +2498,25 @@ setInterval(()=>{
   if(l===0&&mineNow()&&!G.over)timeout();
 },250);
 
-</script></body></html>
+</script><script>
+(()=>{
+const $id=id=>document.getElementById(id);
+const style=document.createElement('style');style.textContent=`#roomBox{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:5px 0}#roomBox .small{margin:0;font-size:12px;white-space:nowrap}.chessCodeLine{display:flex;align-items:center;gap:8px;min-width:0}#code{font-size:19px;letter-spacing:4px;white-space:nowrap}#copyChessCode{width:auto;margin:0;padding:6px 10px;font-size:12px;border-radius:8px}#chatNote{font-size:11px;color:var(--dim);min-height:13px;text-align:center;margin:3px 0 0}#crow button{flex:0 0 auto;width:auto!important;min-width:58px;padding:8px 11px}#crow input{flex:1;min-width:0}@media(max-width:600px) and (max-height:900px){body.online-mode .top{padding-top:6px;height:42px}body.online-mode h1{font-size:18px;letter-spacing:3px}body.online-mode #gear{width:34px;height:34px;font-size:19px}body.online-mode .wrap{padding:2px 10px 8px}body.online-mode #roomBox{padding:4px 8px;margin:3px 0;min-height:34px}body.online-mode #roomBox .small{font-size:11px}body.online-mode #code{font-size:17px;letter-spacing:3px}body.online-mode #copyChessCode{padding:5px 8px;font-size:11px}body.online-mode .pl{margin:3px 1px;padding:4px 8px;min-height:32px;font-size:13px}body.online-mode .pl .av{width:24px;height:24px;font-size:14px}body.online-mode .pl .cp{font-size:12px}body.online-mode #board{width:min(100%,calc(100dvh - 350px));max-width:452px;margin:0 auto}body.online-mode #status{margin:3px 0 1px;min-height:17px;font-size:13px}body.online-mode #chatbox{padding:5px;margin:3px 0}body.online-mode #clog{height:74px;padding:2px;font-size:12px;gap:3px}body.online-mode #clog .m{padding:4px 7px}body.online-mode #clog .m small{font-size:9px}body.online-mode #crow{gap:5px;margin-top:4px}body.online-mode #crow input{padding:7px 8px;font-size:16px}body.online-mode #crow button{padding:6px 9px;font-size:13px;min-width:54px}body.online-mode #mvbox{display:none!important}body.online-mode #game>.row{gap:4px;margin-top:3px}body.online-mode #game>.row button{padding:7px 6px;margin:3px 0;font-size:13px}}`;
+document.head.appendChild(style);
+const room=$id('roomBox'),code=$id('code');if(room&&code&&!$id('copyChessCode')){const row=document.createElement('div');row.className='chessCodeLine';code.parentNode.insertBefore(row,code);row.append(code);const b=document.createElement('button');b.id='copyChessCode';b.className='alt';b.type='button';b.textContent='copy';b.setAttribute('aria-label','copy room code');b.onclick=async()=>{try{await navigator.clipboard.writeText(code.textContent.trim())}catch(e){const t=document.createElement('textarea');t.value=code.textContent.trim();t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}const old=b.textContent;b.textContent='copied';setTimeout(()=>b.textContent=old,1200)};row.append(b)}
+const oldBegin=begin;begin=function(mode,my){document.body.classList.toggle('online-mode',mode==='online');oldBegin(mode,my)};
+const input=$id('cin'),row=$id('crow');if(input){input.maxLength=40;input.setAttribute('enterkeyhint','send');input.placeholder='message (40 max)'}
+let note=$id('chatNote');if(row&&!note){note=document.createElement('div');note.id='chatNote';row.insertAdjacentElement('afterend',note)}
+let noteTimer=0;function sayNote(t){if(note){note.textContent=t;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(note)note.textContent=''},2600)}}
+const bad=['fuck','shit','bitch','asshole','ass','idiot','stupid','dumb','moron','loser','bastard','dick','slut','whore','retard','jerk','crap','motherfucker','damn','hell','غبي','اهبل','ابله','عبيط','حمار','كلب','حقير','وسخ','زفت','زبالة','تافه','فاشل','متخلف','خول','عرص','شرموط','قحبة','كس','خرا','متناك','منيوك','قذر','نجس','معرص','ابن الكلب','ابن الوسخة','ابن القحبة','ابن المتناكة'];
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ة/g,'ه').replace(/ث/g,'س').replace(/ذ/g,'ز').replace(/ظ/g,'ز').replace(/ض/g,'د').replace(/ؤ/g,'و').replace(/[35789]/g,c=>({'3':'ع','5':'خ','7':'ح','8':'ق','9':'ص'}[c]||c)).replace(/2/g,'ء').replace(/6/g,'ط').replace(/[^a-z\u0600-\u06ff0-9]+/g,'').replace(/(.)\1+/g,'$1')}
+const badSet=new Set(bad.map(norm));
+const rawSend=sendChat;
+sendChat=function(){if(!input||G.mode!=='online')return;const original=input.value.trim();if(!original)return;if(original.length>40){input.value=original.slice(0,40);sayNote('40 characters max');return}const now=Date.now();if(window._chatMutedUntil&&now<window._chatMutedUntil){sayNote('Muted for '+Math.ceil((window._chatMutedUntil-now)/1000)+'s');return}if(window._chatLastAt&&now-window._chatLastAt<1000){sayNote('Slow down, wait a second');return}if(original===window._chatLastText){sayNote('Slow down, no repeated messages');return}
+const words=original.match(/[\p{L}\p{N}]+/gu)||[],tokens=words.map(norm),hit=new Set();for(let i=0;i<tokens.length;i++){if(badSet.has(tokens[i]))hit.add(i);for(let n=2;n<=4&&i+n<=tokens.length;n++){if(badSet.has(tokens.slice(i,i+n).join('')))for(let j=i;j<i+n;j++)hit.add(j)}}
+let masked=original;if(hit.size){let idx=0;masked=original.replace(/[\p{L}\p{N}]+/gu,w=>{const badWord=hit.has(idx++);return badWord?'*'.repeat(Math.max(3,Array.from(w).length)):w});window._chatMutedUntil=now+30000;sayNote('Insult blocked, muted for 30s')}else{window._chatMutedUntil=window._chatMutedUntil||0}
+window._chatLastAt=now;window._chatLastText=original;input.value='';addChat(masked,true);send({t:'chat',x:masked.slice(0,40)});};
+input?.addEventListener('input',()=>{if(input.value.length>=40)sayNote('40 characters max')});
+})();
+</script>
+</body></html>

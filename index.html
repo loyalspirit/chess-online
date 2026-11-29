@@ -2275,7 +2275,7 @@ function flipB(){G.flipped=!G.flipped;render();}
 function show(id,on){$(id).classList.toggle('hide',!on);}
 function showOnline(){show('onl',true);}
 function goMenu(){leave();sfx('back');showOpts(false);show('game',false);show('menu',true);}
-function begin(mode,my){document.body.classList.toggle('online-mode',mode==='online');G.flipped=false;G.mode=mode;G.my=my;G.chess=new Chess();G.sel=null;G.moves=[];G.log=[];G.flag=null;G.last=null;G._lk=null;G.endShown=0;show('end',false);G.over=false;G.busy=false;resetClock();sfx('start');show('menu',false);show('game',true);show('roomBox',mode==='online');show('chatbox',mode==='online');$('clog').innerHTML='';OPP={};applyOpts();render();if(mode==='cpu'&&my==='b')setTimeout(cpuMove,350);if(mode==='online'){G.lastPeer=0;G.hostGone=0;if(G.hb){clearInterval(G.hb);G.hb=null;}if(G.wd){clearInterval(G.wd);G.wd=null;}resetPending();if(my==='w'){G.hb=setInterval(()=>{try{if(G.mode==='online'&&G.my==='w'&&G.conn)send({t:'hb'})}catch(e){}},4000);}else{G.wd=setInterval(()=>{try{if(G.mode==='online'&&G.my==='b'&&G.conn&&G.lastPeer&&!G.over&&Date.now()-G.lastPeer>15000)hostLeft()}catch(e){}},4000);}}}
+function begin(mode,my){document.body.classList.toggle('online-mode',mode==='online');G.flipped=false;G.mode=mode;G.my=my;G.chess=new Chess();G.sel=null;G.moves=[];G.log=[];G.flag=null;G.last=null;G._lk=null;G.endShown=0;show('end',false);G.over=false;G.busy=false;resetClock();sfx('start');show('menu',false);show('game',true);show('roomBox',mode==='online');show('chatbox',mode==='online');$('clog').innerHTML='';OPP={};applyOpts();render();if(mode==='cpu'&&my==='b')setTimeout(cpuMove,350);if(mode==='online'){G.lastPeer=0;G.hostGone=0;resetPending();netTimers();}}
 function startCpu(){let c=OPT.color;if(c==='r')c=Math.random()<0.5?'w':'b';begin('cpu',c);}
 function startLocal(){begin('local','w');}
 function turn(){return G.chess.turn();}
@@ -2436,8 +2436,15 @@ function loadMqtt(i,done){
   const s=document.createElement('script');s.src=MQ[i];s.onload=()=>done(!!window.mqtt);s.onerror=()=>loadMqtt(i+1,done);document.head.appendChild(s);
 }
 function leave(){try{if(G.mode==='online'&&G.conn)send({t:'leave'})}catch(e){}const cs=clients;clients=[];setTimeout(()=>{cs.forEach(c=>{try{c.end(true)}catch(e){}})},250);G.conn=false;G.room=null;if(G.hb){clearInterval(G.hb);G.hb=null;}if(G.wd){clearInterval(G.wd);G.wd=null;}}
+function netTimers(){
+  if(G.hb){clearInterval(G.hb);G.hb=null;}
+  if(G.wd){clearInterval(G.wd);G.wd=null;}
+  if(G.mode!=='online')return;
+  if(G.my==='w'){G.hb=setInterval(()=>{try{if(G.mode==='online'&&G.my==='w'&&G.conn)send({t:'hb'})}catch(e){}},4000);}
+  else{G.wd=setInterval(()=>{try{if(G.mode==='online'&&G.my==='b'&&G.conn&&G.lastPeer&&!G.over&&Date.now()-G.lastPeer>15000)hostLeft()}catch(e){}},4000);}
+}
 function connect(code,cb){
-  leave();topic='spirit-chess-v1/'+code;
+  leave();topic='spirit-chess-v1/'+code;netTimers();
   show('roomBox',true);
   loadMqtt(0,ok=>{
     if(!ok){$('status').textContent='could not connect, try again';return;}

@@ -366,7 +366,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 /* quick emoji reactions during online games */
 (()=>{
   const $c=id=>document.getElementById(id);
-  const EMOS=['\uD83D\uDE02','\uD83D\uDE2E','\uD83D\uDC4F','\uD83D\uDD25','\uD83D\uDE22','\uD83D\uDC80'];
+  const EMOS=['\uD83D\uDE2D','\uD83D\uDE02','\uD83D\uDC80','\uD83D\uDCA4','\uD83D\uDE22','\uD83D\uDD25'];
   const css=document.createElement('style');
   css.textContent='#emotray{display:flex;gap:6px;justify-content:center;margin:2px 0}#emotray.hide{display:none!important}#emotray button{width:auto;flex:0 0 auto;margin:0;padding:6px 11px;font-size:18px;border-radius:16px}#emofly{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:84px;z-index:15;pointer-events:none;text-shadow:0 6px 24px rgba(0,0,0,.6);animation:emop 1.8s ease-out forwards}@keyframes emop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}';
   document.head.appendChild(css);

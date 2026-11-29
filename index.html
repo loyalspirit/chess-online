@@ -2241,7 +2241,7 @@ function showRestartOffer(){
 function restartOnline(){
   resetPending();show('end',false);
   const my=G.my;begin('online',my);
-  if(my==='w'){send({t:'state',h:G.log,r:1});send({t:'prof',n:ME.n||'',a:ME.a||''});}
+  if(G.host){send({t:'state',h:G.log,r:1});send({t:'prof',n:ME.n||'',a:ME.a||''});}
   toast('new game started');
 }
 function endWin(sub){
@@ -2296,7 +2296,7 @@ function render(){
     if(sq===G.sel)d.classList.add('sel');
     if(G.last&&(G.last.from===sq||G.last.to===sq))d.classList.add('last');
     if(sq===kingSq)d.classList.add('chk');
-    if(OPT.hints&&hints[sq]){d.classList.add('hint');if(hints[sq].captured||hints[sq].flags.includes('e'))d.classList.add('cap');}
+    if(OPT.hints&&(!G.set||G.set.hints!==false)&&hints[sq]){d.classList.add('hint');if(hints[sq].captured||hints[sq].flags.includes('e'))d.classList.add('cap');}
     if(OPT.coords){if(j===0){const e=document.createElement('i');e.className='rk';e.textContent=8-r;d.appendChild(e);}if(i===7){const e=document.createElement('i');e.className='fl';e.textContent='abcdefgh'[c];d.appendChild(e);}}
     if(p){const s=document.createElement('span');s.className='pc '+p.color;s.textContent=GL[p.type];d.appendChild(s);}
     d.onclick=()=>tap(sq);d.dataset.sq=sq;el.appendChild(d);
@@ -2443,7 +2443,7 @@ function netTimers(){
   if(G.wd){clearInterval(G.wd);G.wd=null;}
   if(G.mode!=='online')return;
   G.hb=setInterval(()=>{try{if(G.mode==='online'&&G.conn)send({t:'hb'})}catch(e){}},3000);
-  if(G.my==='b'){G.wd=setInterval(()=>{try{if(G.mode==='online'&&G.my==='b'&&G.conn&&G.lastPeer&&!G.over&&!(G.wdGrace&&Date.now()<G.wdGrace)){if(!clients.some(c=>c.connected)){G.lastPeer=Date.now();}else if(Date.now()-G.lastPeer>30000)hostLeft();}}catch(e){}},2000);}
+  if(!G.host){G.wd=setInterval(()=>{try{if(G.mode==='online'&&!G.host&&G.conn&&G.lastPeer&&!G.over&&!(G.wdGrace&&Date.now()<G.wdGrace)){if(!clients.some(c=>c.connected)){G.lastPeer=Date.now();}else if(Date.now()-G.lastPeer>30000)hostLeft();}}catch(e){}},2000);}
 }
 function connect(code,cb){
   leave();topic='spirit-chess-v1/'+code;netTimers();
@@ -2463,13 +2463,13 @@ function send(o){o.f=CID;o.id=Math.random().toString(36).slice(2,8);const s=JSON
 const seen=new Set();
 function onMsg(m){
   if(m.f===CID||seen.has(m.id))return;seen.add(m.id);G.lastPeer=Date.now();
-  if(m.t==='hello'&&G.my==='w'){G.conn=true;resetClock();send({t:'state',h:G.log,r:1});send({t:'prof',n:ME.n||'',a:ME.a||''});render();}
+  if(m.t==='hello'&&G.host){G.conn=true;resetClock();send({t:'state',h:G.log,r:1});send({t:'prof',n:ME.n||'',a:ME.a||''});render();}
   else if(m.t==='state'){
     if(m.h.length>G.log.length){
       let ok=true;for(let i=0;i<G.log.length;i++)if(G.log[i]!==m.h[i])ok=false;
       if(ok){for(let i=G.log.length;i<m.h.length;i++){applyEntry(m.h[i]);}G.sel=null;resetClock();}
     }
-    if(G.my==='b'&&!G.conn){G.conn=true;resetClock();}
+    if(!G.host&&!G.conn){G.conn=true;resetClock();}
     render();
   }
   else if(m.t==='prof'){OPP=cleanProf(m);if(!m.r)send({t:'prof',n:ME.n||'',a:ME.a||'',r:1});render();}
@@ -2479,10 +2479,10 @@ function onMsg(m){
   else if(m.t==='restart_no'){if(RT.out){RT.out=0;clearTimeout(RT.outT);toast('restart declined or expired');}}
   else if(m.t==='surrender'){if(G.mode==='online'&&!G.over){endWin('your opponent gave up');}}
   else if(m.t==='exit'){if(G.mode==='online'&&!G.over){endWin('your opponent left the game');}}
-  else if(m.t==='leave'){if(G.my==='b'){if(!G.over)hostLeft();}else if(!G.over){G.resigned=(OPP.n||'your friend')+' left the room';render();}}
+  else if(m.t==='leave'){if(!G.host){if(!G.over)hostLeft();}else if(!G.over){G.resigned=(OPP.n||'your friend')+' left the room';render();}}
 }
 function hostLeft(){
-  if(G.hostGone||G.mode!=='online'||G.my!=='b')return;
+  if(G.hostGone||G.mode!=='online'||G.host)return;
   G.hostGone=1;G.over=true;
   try{leave();}catch(e){}
   sfx('notify');
@@ -2492,7 +2492,7 @@ function hostLeft(){
 async function copyRoomCode(){const code=$('code').textContent.trim(),b=$('copyCode');if(!code)return;try{await navigator.clipboard.writeText(code);}catch(e){const t=document.createElement('textarea');t.value=code;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove();}if(b){const old=b.textContent;b.textContent='copied';setTimeout(()=>{b.textContent=old},1200);}}
 function rc(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s;}
 function host(){
-  const code=rc();G._ready=0;G.resigned=null;begin('online','w');G.conn=false;$('code').textContent=code;
+  const code=rc();G._ready=0;G.resigned=null;begin('online',window.HOSTCOL||'w');G.conn=false;$('code').textContent=code;
   connect(code,()=>{render();});show('roomBox',true);
 }
 function join(){

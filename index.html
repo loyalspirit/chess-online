@@ -2440,8 +2440,8 @@ function netTimers(){
   if(G.hb){clearInterval(G.hb);G.hb=null;}
   if(G.wd){clearInterval(G.wd);G.wd=null;}
   if(G.mode!=='online')return;
-  if(G.my==='w'){G.hb=setInterval(()=>{try{if(G.mode==='online'&&G.my==='w'&&G.conn)send({t:'hb'})}catch(e){}},4000);}
-  else{G.wd=setInterval(()=>{try{if(G.mode==='online'&&G.my==='b'&&G.conn&&G.lastPeer&&!G.over&&Date.now()-G.lastPeer>15000)hostLeft()}catch(e){}},4000);}
+  G.hb=setInterval(()=>{try{if(G.mode==='online'&&G.conn)send({t:'hb'})}catch(e){}},3000);
+  if(G.my==='b'){G.wd=setInterval(()=>{try{if(G.mode==='online'&&G.my==='b'&&G.conn&&G.lastPeer&&!G.over&&!(G.wdGrace&&Date.now()<G.wdGrace)){if(!clients.some(c=>c.connected)){G.lastPeer=Date.now();}else if(Date.now()-G.lastPeer>30000)hostLeft();}}catch(e){}},2000);}
 }
 function connect(code,cb){
   leave();topic='spirit-chess-v1/'+code;netTimers();
@@ -2450,7 +2450,7 @@ function connect(code,cb){
     if(!ok){$('status').textContent='could not connect, try again';return;}
     BROKERS.forEach(u=>{
       const c=mqtt.connect(u,{clientId:'ch'+CID+Math.random().toString(36).slice(2,5),connectTimeout:10000,reconnectPeriod:2500,keepalive:30,clean:true});
-      c.on('connect',()=>{c.subscribe(topic,{qos:0},()=>{if(!c._s){c._s=1;if(!G._ready){G._ready=1;cb();}}});});
+      c.on('connect',()=>{c.subscribe(topic,{qos:0},()=>{if(!c._s){c._s=1;if(!G._ready){G._ready=1;cb();}}if(G.mode==='online'&&G.conn)send({t:'hb'});});});
       c.on('message',(t,m)=>{try{onMsg(JSON.parse(m.toString()));}catch(e){}});
       c.on('error',()=>{});
       clients.push(c);
@@ -2500,6 +2500,8 @@ function join(){
   connect(code,()=>{send({t:'hello'});send({t:'prof',n:ME.n||'',a:ME.a||''});let n=0;const iv=setInterval(()=>{if(G.conn||G.mode!=='online'||++n>8){clearInterval(iv);if(!G.conn&&G.mode==='online')$('status').textContent='no room with this code, check it';return;}send({t:'hello'});},2000);});
 }
 window.addEventListener('beforeunload',()=>{if(G.mode==='online')try{send({t:'leave'})}catch(e){}});
+window.addEventListener('pagehide',()=>{if(G.mode==='online')try{send({t:'leave'})}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&G.mode==='online'){G.wdGrace=Date.now()+20000;try{if(G.conn)send({t:'hb'})}catch(e){}}});
 
 /* ---- profile + chat ---- */
 const AVS=['🦉','🐺','💀','🦇','🕷️','🐉','👻','🐶','🦅','🦂','♞','♚'];

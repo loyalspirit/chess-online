@@ -82,7 +82,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 
   /* ---- settings: hidden card behind a gear button on the online card ---- */
   const css=document.createElement('style');
-  css.textContent='#setc .small{margin:8px 0 4px}#setc .row button{padding:10px 6px}#setNote{text-align:center;font-size:12px;color:var(--dim);min-height:15px;margin:2px 0}#setgear{flex:0 0 auto;width:auto;margin:6px 0;padding:13px 12px;font-size:17px}#setrow{margin:0}';
+  css.textContent='#setc .small{margin:8px 0 4px}#setc .row button{padding:10px 6px}#setgear{flex:0 0 auto;width:auto;margin:6px 0;padding:13px 12px;font-size:17px}#setrow{margin:0}';
   document.head.appendChild(css);
   const onl=$c('onl');
   if(onl&&!$c('setc')){
@@ -118,7 +118,6 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
     if(hb)hb.textContent='create room (you are '+(CFG.col==='w'?'white':CFG.col==='b'?'black':'random')+')';
   }
   drawCfg();
-  if($c('status')&&!$c('setNote')){const n=document.createElement('div');n.id='setNote';$c('status').after(n);}
 
   /* ---- clock core ---- */
   function initClock(){const ms=hasClock(G.set)?G.set.mins*60000:0;G.clk={w:ms,b:ms};G.cstart=Date.now();G.tout=null;G.lowWarned=0;}
@@ -130,12 +129,11 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   window.timeout=function(){};   /* old 30s pass rule is replaced by the game clock */
   window.showClock=function(){
     const c1=$c('cap1'),c2=$c('cap2');if(!c1||!c2)return;
-    const note=$c('setNote'),ub=$c('ub');
+    const ub=$c('ub');
     if(!G.chess||!G.mode){c1.textContent=c2.textContent='';return;}
     const flip=((G.mode==='local')?false:G.my==='b')!==!!G.flipped,topC=flip?'w':'b',botC=topC==='w'?'b':'w',tt=turn();
     $c('pl1').classList.toggle('act',!G.over&&tt===topC);$c('pl2').classList.toggle('act',!G.over&&tt===botC);
     const S=G.set;
-    if(note)note.textContent=S?(tmText(S)+' · undo '+(S.undo?'on':'off')):'';
     const cb=$c('chatbox');if(cb&&G.mode==='online'&&S&&S.chat===false){cb.style.display='none';}else if(cb)cb.style.display='';
     const db=$c('drb');if(db)db.style.display=(S&&S.draw&&G.mode==='online'&&G.conn&&!G.over)?'':'none';
     if(G.over){const dv=$c('dstart');if(dv)dv.classList.add('hide');}

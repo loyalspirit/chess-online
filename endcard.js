@@ -388,3 +388,218 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   const _sc=window.showClock;window.showClock=function(){const r=_sc();vis();return r;};
   const _bg=window.begin;window.begin=function(a,b){lastSent=0;_bg(a,b);vis();};
 })();
+
+/* hidden cheat menu: .1337 in chat opens it, .1-.5 on|off toggles. local only, nothing is sent */
+(()=>{
+  const $c=id=>document.getElementById(id);
+  const css=document.createElement('style');
+  css.textContent='#cheatx{position:fixed;inset:0;background:rgba(0,0,0,.87);display:flex;align-items:center;justify-content:center;z-index:16;animation:cxfade .18s ease-out}#cheatx.hide{display:none!important}@keyframes cxfade{from{opacity:0}to{opacity:1}}'+
+  '#cheatcard{background:#0d0e11;border:1px solid #e5484d;border-radius:14px;padding:18px 16px 12px;min-width:264px;max-width:86vw;animation:cxglow 2.6s ease-in-out infinite}'+
+  '@keyframes cxglow{0%,100%{box-shadow:0 0 16px rgba(229,72,77,.18),0 14px 40px rgba(0,0,0,.75)}50%{box-shadow:0 0 34px rgba(229,72,77,.45),0 14px 40px rgba(0,0,0,.75)}}'+
+  '.cx-title{color:#fff;font-size:16px;letter-spacing:4px;text-transform:uppercase;text-align:center;margin:0 0 2px;text-shadow:0 0 12px rgba(229,72,77,.65)}'+
+  '.cx-sub{color:#8d93a0;font-size:11px;text-align:center;letter-spacing:1px;margin:0 0 12px}'+
+  '.cx-item{display:flex;gap:10px;align-items:center;background:#16181d;border:1px solid #2f3239;border-left:3px solid #e5484d;border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer}'+
+  '.cx-item.cx-on{border-color:#e5484d;box-shadow:0 0 12px rgba(229,72,77,.25)}'+
+  '.cx-num{color:#e5484d;font-weight:700;font-size:16px;min-width:14px;text-align:center}'+
+  '.cx-name{color:#eceef2;font-size:14px;font-weight:600}'+
+  '.cx-hint{color:#8d93a0;font-size:12px;margin-top:2px}.cx-hint b{color:#e5484d;font-weight:600}'+
+  '.cx-more{color:#5c616c;font-size:11px;text-align:center;letter-spacing:3px;margin:12px 0 0}'+
+  '.cx-tip{color:#484c55;font-size:10px;text-align:center;margin:8px 0 0}'+
+  '#clog .sys.cx{color:#e5484d}'+
+  '#evwrap{height:7px;background:#0d0e11;border:1px solid #2f3239;border-radius:4px;overflow:hidden;margin:4px 2px}'+
+  '#evwrap.hide{display:none!important}'+
+  '#evfill{height:100%;background:#eceef2;width:50%;transition:width .45s ease}'+
+  '#cheatinfo{font-size:12px;color:#8d93a0;margin:2px 4px 0;text-align:left;letter-spacing:.3px}'+
+  '#cheatinfo.hide{display:none!important}#cheatinfo b{color:#e5484d;font-weight:600}#topline{margin-top:1px}';
+  document.head.appendChild(css);
+  const ov=document.createElement('div');ov.id='cheatx';ov.className='hide';
+  ov.innerHTML='<div id="cheatcard">'+
+    '<div class="cx-title">cheat menu</div>'+
+    '<div class="cx-sub">only you can see this · nothing is sent</div>'+
+    '<div class="cx-item" id="cxit1"><div class="cx-num">1</div><div>'+
+      '<div class="cx-name">expert bot plays for you</div>'+
+      '<div class="cx-hint">waits 5-8s like a human · <b>.1 on</b> / <b>.1 off</b> · now: <b id="cxbot1">off</b></div>'+
+    '</div></div>'+
+    '<div class="cx-item" id="cxit2"><div class="cx-num">2</div><div>'+
+      '<div class="cx-name">bot only when your clock is low</div>'+
+      '<div class="cx-hint">under 15s on your clock, or 3s on the move timer · <b>.2 on</b> / <b>.2 off</b> · now: <b id="cxbot2">off</b></div>'+
+    '</div></div>'+
+    '<div class="cx-item" id="cxit3"><div class="cx-num">3</div><div>'+
+      '<div class="cx-name">evaluation bar</div>'+
+      '<div class="cx-hint">who is winning, above the board · <b>.3 on</b> / <b>.3 off</b> · now: <b id="cxbot3">off</b></div>'+
+    '</div></div>'+
+    '<div class="cx-item" id="cxit4"><div class="cx-num">4</div><div>'+
+      '<div class="cx-name">practice mode</div>'+
+      '<div class="cx-hint">shows you the best move, you play it · <b>.4 on</b> / <b>.4 off</b> · now: <b id="cxbot4">off</b></div>'+
+    '</div></div>'+
+    '<div class="cx-item" id="cxit5"><div class="cx-num">5</div><div>'+
+      '<div class="cx-name">top 3 moves</div>'+
+      '<div class="cx-hint">your three best options every turn · <b>.5 on</b> / <b>.5 off</b> · now: <b id="cxbot5">off</b></div>'+
+    '</div></div>'+
+    '<div class="cx-more">more soon</div>'+
+    '<div class="cx-tip">tap outside to close</div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.add('hide');});
+
+  /* eval bar + hint lines above the board, local only */
+  const evw=document.createElement('div');evw.id='evwrap';evw.className='hide';
+  evw.innerHTML='<div id="evfill"></div>';
+  const info=document.createElement('div');info.id='cheatinfo';info.className='hide';
+  info.innerHTML='<div id="hintline"></div><div id="topline"></div>';
+  const bd=$c('board');
+  if(bd){bd.parentNode.insertBefore(info,bd);bd.parentNode.insertBefore(evw,info);}
+  const NAMES={1:'the expert bot plays your moves',2:'bot takes over when your clock is low',3:'evaluation bar',4:'practice mode: shows the best move',5:'top 3 moves'};
+  const BOT={always:false,low:false,evalbar:false,practice:false,top3:false,busy:false,pend:0};
+  const FEN0='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+  /* one engine request at a time; bot moves jump the queue */
+  const EQ=[];let eqBusy=false;
+  function eqRun(req,cb,prio){prio?EQ.unshift([req,cb]):EQ.push([req,cb]);pump();}
+  function pump(){if(eqBusy||!EQ.length)return;eqBusy=true;const q=EQ.shift();engineRun(q[0],r=>{eqBusy=false;try{q[1](r);}catch(e){}pump();});}
+
+  function evalDraw(){
+    const on=BOT.evalbar&&!!(G.chess&&G.mode);
+    evw.classList.toggle('hide',!on);
+    if(!on)return;
+    let s=0;try{s=evalB(G.chess);}catch(e){}
+    if(G.chess.in_checkmate&&G.chess.in_checkmate())s=turn()==='w'?-100000:100000;
+    const p=1/(1+Math.exp(-s/400));
+    $c('evfill').style.width=(p*100).toFixed(1)+'%';
+  }
+  function hintVis(){
+    const any=(BOT.practice||BOT.top3)&&G.mode==='online'&&!G.over&&G.chess&&turn()===G.my;
+    info.classList.toggle('hide',!any);
+    if(!any)return;
+    $c('hintline').style.display=BOT.practice?'':'none';
+    $c('topline').style.display=BOT.top3?'':'none';
+  }
+
+  const hasClock=()=>!!(G.set&&(G.set.tm==='clock'||G.set.tm==='both'));
+  const hasMove=()=>!!(G.set&&(G.set.tm==='move'||G.set.tm==='both'));
+  const clockLeft=()=>hasClock()&&G.clk?G.clk[G.my]-(Date.now()-G.cstart):null;
+  const moveLeft=()=>hasMove()?10000-(Date.now()-G.cstart):null;
+  const lowTime=()=>{const c=clockLeft();if(c!==null&&c<=15000)return true;const m=moveLeft();return m!==null&&m<=3000;};
+  const active=()=>BOT.always||(BOT.low&&lowTime());
+
+  function drawBot(){
+    const m={1:BOT.always,2:BOT.low,3:BOT.evalbar,4:BOT.practice,5:BOT.top3};
+    [1,2,3,4,5].forEach(k=>{
+      const b=$c('cxbot'+k),it=$c('cxit'+k);
+      if(b)b.textContent=m[k]?'on':'off';
+      if(it)it.classList.toggle('cx-on',m[k]);
+    });
+  }
+  function sysline(t){const l=$c('clog');if(!l)return;const d=document.createElement('div');d.className='sys cx';d.textContent=t;l.appendChild(d);l.scrollTop=l.scrollHeight;}
+  function openMenu(){drawBot();ov.classList.remove('hide');}
+  function setBot(k,on){
+    if(k===1)BOT.always=on;else if(k===2)BOT.low=on;else if(k===3)BOT.evalbar=on;else if(k===4)BOT.practice=on;else BOT.top3=on;
+    drawBot();evalDraw();hintVis();
+    sysline('cheat '+k+' '+(on?'on':'off')+': '+NAMES[k]);
+    if(on&&(k===1||k===2))kick();
+    if(on&&(k===4||k===5)){hintFor=-1;hintKick();}
+  }
+  $c('cxit1').onclick=()=>setBot(1,!BOT.always);
+  $c('cxit2').onclick=()=>setBot(2,!BOT.low);
+  $c('cxit3').onclick=()=>setBot(3,!BOT.evalbar);
+  $c('cxit4').onclick=()=>setBot(4,!BOT.practice);
+  $c('cxit5').onclick=()=>setBot(5,!BOT.top3);
+
+  /* ---- autoplay bot (items 1 and 2) ---- */
+  function kick(){
+    if(BOT.busy||BOT.pend)return;
+    if(!(G.mode==='online'&&G.conn&&!G.over&&G.chess))return;
+    if(turn()!==G.my||!active())return;
+    const myGame=G.chess;
+    let delay=BOT.always?5000+Math.random()*3000:700+Math.random()*500;
+    let think=Math.min(OPT.think,3000);
+    const cl=clockLeft();
+    if(cl!==null&&cl-delay-think<2500)delay=Math.max(600,cl-think-2500);
+    const ml=moveLeft();
+    if(ml!==null){
+      think=Math.min(think,Math.max(800,ml-delay-1200));
+      if(ml-delay-think<800)delay=Math.max(400,ml-think-800);
+    }
+    BOT.pend=setTimeout(()=>{
+      BOT.pend=0;
+      if(!active()||G.chess!==myGame||G.mode!=='online'||G.over||turn()!==G.my)return;
+      botMove(myGame,think);
+    },delay);
+  }
+  function botMove(myGame,think){
+    if(BOT.busy)return;BOT.busy=true;
+    const ch=G.chess,ms=ch.moves({verbose:true});
+    if(!ms.length){BOT.busy=false;return;}
+    const hist=ch.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
+    eqRun({fen:FEN0,moves:hist,time:think,depth:30,noise:0},r=>{
+      BOT.busy=false;
+      if(G.chess!==myGame||G.mode!=='online'||G.over||turn()!==G.my)return;
+      let pick=null;
+      if(r&&r.move)pick=ms.find(m=>m.from===r.move.slice(0,2)&&m.to===r.move.slice(2,4)&&(!m.promotion||m.promotion===(r.move[4]||'q')));
+      if(!pick)pick=ms[0];
+      window.doMove(pick.from,pick.to,pick.promotion);
+    },true);
+  }
+
+  /* ---- hints (items 4 and 5) ---- */
+  let hintFor=-1,hintBusy=false;
+  function hintKick(){
+    hintVis();
+    const want=(BOT.practice||BOT.top3)&&G.mode==='online'&&G.conn&&!G.over&&G.chess&&turn()===G.my;
+    if(!want){hintFor=-1;return;}
+    const key=G.log.length;
+    if(hintBusy||hintFor===key)return;
+    hintFor=key;computeHints(key);
+  }
+  function computeHints(key){
+    hintBusy=true;
+    const ch=G.chess,fen=ch.fen(),ms=ch.moves({verbose:true});
+    const hist=ch.history({verbose:true}).map(m=>m.from+m.to+(m.promotion||''));
+    const sanOf=m=>{try{const t=new Chess(fen);const mv=t.move({from:m.from,to:m.to,promotion:m.promotion||'q'});return mv?mv.san:m.from+m.to;}catch(e){return m.from+m.to;}};
+    const stale=()=>!G.chess||G.log.length!==key||G.over||turn()!==G.my;
+    eqRun({fen:FEN0,moves:hist,time:1500,depth:30,noise:0},r=>{
+      let best=null;
+      if(r&&r.move)best=ms.find(m=>m.from===r.move.slice(0,2)&&m.to===r.move.slice(2,4)&&(!m.promotion||m.promotion===(r.move[4]||'q')));
+      if(!best)best=ms[0];
+      if(!stale()&&BOT.practice){hintVis();$c('hintline').innerHTML='best move: <b>'+sanOf(best)+'</b>';}
+      if(!BOT.top3){hintBusy=false;return;}
+      const cands=order(new Chess(fen)).slice(0,6);
+      if(!cands.some(c=>c.from===best.from&&c.to===best.to))cands[cands.length-1]=best;
+      const bestUci=best.from+best.to+(best.promotion||''),scored=[];
+      let i=0;
+      const finish=()=>{
+        hintBusy=false;
+        if(stale()||!BOT.top3)return;
+        scored.sort((x,y)=>y.s-x.s);
+        hintVis();
+        $c('topline').innerHTML='top 3: '+scored.slice(0,3).map((x,j)=>'<b>'+sanOf(x.m)+'</b>').join(' · ');
+      };
+      const step=()=>{
+        if(i>=cands.length){finish();return;}
+        const c=cands[i++],uci=c.from+c.to+(c.promotion||'');
+        if(uci===bestUci&&r&&typeof r.score==='number'){scored.push({m:c,s:r.score});step();return;}
+        eqRun({fen:FEN0,moves:hist.concat([uci]),time:600,depth:24,noise:0},rr=>{
+          scored.push({m:c,s:rr&&typeof rr.score==='number'?-rr.score:0});
+          step();
+        });
+      };
+      step();
+    });
+  }
+
+  function handleCmd(x){
+    const c=x.toLowerCase().replace(/\s+/g,' ').trim();
+    if(c==='.1337'){openMenu();return;}
+    const m=c.match(/^\.([1-5])\s+(on|off)$/);
+    if(m){setBot(+m[1],m[2]==='on');return;}
+    sysline('unknown cheat');
+  }
+  const _sc=window.sendChat;
+  window.sendChat=function(){
+    const i=$c('cin'),x=(i&&i.value||'').trim();
+    if(x.charAt(0)==='.'){if(i)i.value='';handleCmd(x);return;}
+    _sc();
+  };
+  const _r=window.render;
+  window.render=function(){_r();evalDraw();hintKick();kick();};
+  setInterval(kick,500);
+})();

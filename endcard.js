@@ -324,7 +324,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
   css.textContent='#rvbar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:13;background:#262932;border:1px solid var(--acc);border-radius:20px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.5)}#rvbar.hide{display:none!important}#rvbar button{width:auto;flex:0 0 auto;margin:0;padding:8px 14px;font-size:15px}#rvbar button[disabled]{opacity:.45}#rvcnt{color:var(--dim);font-size:13px;min-width:52px;text-align:center}';
   document.head.appendChild(css);
   const bar=document.createElement('div');bar.id='rvbar';bar.className='hide';
-  bar.innerHTML='<button class="alt" id="rvprev" aria-label="previous move">\u25C0</button><span id="rvcnt"></span><button class="alt" id="rvnext" aria-label="next move">\u25B6</button><button class="alt" id="rvx">done</button>';
+  bar.innerHTML='<button class="alt" id="rvprev" aria-label="previous move">\u25C0</button><span id="rvcnt"></span><button class="alt" id="rvnext" aria-label="next move">\u25B6</button><button class="alt" id="rvworst" disabled>\u26A0 worst</button><button class="alt" id="rvx">done</button>';
   document.body.appendChild(bar);
   let rv=null;
   function rvShow(i){
@@ -342,14 +342,17 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
     $c('status').textContent='reviewing: move '+rv.i+' of '+rv.n;
     $c('rvcnt').textContent=rv.i+' / '+rv.n;
     $c('rvprev').disabled=rv.i===0;$c('rvnext').disabled=rv.i===rv.n;
+    if(window.onReviewStep)window.onReviewStep(rv.i,rv.n);
   }
+  window.rvGo=rvShow;
   function rvStart(){
     if(!G.log||!G.log.length){toast('no moves to review');return;}
     const fi=G.log.indexOf('FLAG');
     rv={i:0,n:fi<0?G.log.length:fi};
+    if(window.onReviewStart)window.onReviewStart();
     bar.classList.remove('hide');rvShow(rv.n);
   }
-  function rvStop(){if(!rv)return;rv=null;bar.classList.add('hide');if(G.over&&G.log){rebuild(G.log.slice());G.over=true;G.endShown=2;render();}}
+  function rvStop(){if(!rv)return;if(window.onReviewStop)window.onReviewStop();rv=null;bar.classList.add('hide');if(G.over&&G.log){rebuild(G.log.slice());G.over=true;G.endShown=2;render();}}
   $c('rvprev').onclick=()=>rvShow(rv.i-1);
   $c('rvnext').onclick=()=>rvShow(rv.i+1);
   $c('rvx').onclick=rvStop;

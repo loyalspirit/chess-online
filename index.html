@@ -2597,10 +2597,10 @@ const oldOnMsgSys=onMsg;onMsg=function(m){if(m&&m.t==='sysmute'&&m.f!==CID&&!see
   const $m=id=>document.getElementById(id);
   const css=document.createElement('style');
   css.textContent=`
-.top h1,.tag{display:none}
-.top{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;justify-content:flex-end;pointer-events:none}
-.top #gear{pointer-events:auto;background:rgba(20,22,26,.6);border-color:transparent}
-.wrap{padding-top:0}
+body.mopen .top h1,body.mopen .tag{display:none}
+body.mopen .top{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;justify-content:flex-end;pointer-events:none}
+body.mopen .top #gear{pointer-events:auto;background:rgba(20,22,26,.6);border-color:transparent}
+body.mopen .wrap{padding-top:0}
 #menu>.card:not(#onl){display:none}
 #hero{position:relative;height:440px;margin:0 -14px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
 #hboard{position:absolute;left:50%;top:128px;width:360px;aspect-ratio:1;transform:translateX(-50%) perspective(620px) rotateX(40deg);transform-origin:50% 0;display:grid;grid-template-columns:repeat(8,1fr);box-shadow:0 0 60px rgba(229,72,77,.18);border:1px solid #2b2e36}
@@ -2648,7 +2648,9 @@ const oldOnMsgSys=onMsg;onMsg=function(m){if(m&&m.t==='sysmute'&&m.f!==CID&&!see
   act.append(play,lv,row,pf);
   const menu=$m('menu');menu.insertBefore(act,menu.firstChild);
   document.querySelector('.wrap').insertBefore(hero,document.querySelector('.wrap').firstChild);
-  function sync(){lv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===G.lv));const n=$m('pnm');pf.textContent=n&&n.textContent?n.textContent:'set up your profile';}
+  function msync(){const open=!menu.classList.contains('hide');document.body.classList.toggle('mopen',open);hero.style.display=open?'':'none';}
+  new MutationObserver(msync).observe(menu,{attributes:true,attributeFilter:['class','style']});
+  function sync(){msync();lv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===G.lv));const n=$m('pnm');pf.textContent=n&&n.textContent?n.textContent:'set up your profile';}
   sync();setInterval(sync,1500);
   const _gm=window.goMenu;window.goMenu=function(){_gm();sync();};
 })();

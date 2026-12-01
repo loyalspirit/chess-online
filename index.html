@@ -2591,4 +2591,66 @@ const oldOnMsgSys=onMsg;onMsg=function(m){if(m&&m.t==='sysmute'&&m.f!==CID&&!see
 })();
 </script>
 </body></html>
-<script src="endcard.js?v=12"></script><script src="analysis.js?v=12"></script>
+<script src="endcard.js?v=12"></script><script src="analysis.js?v=12"></script><script>
+/* PROTOTYPE: hero-board menu */
+(()=>{
+  const $m=id=>document.getElementById(id);
+  const css=document.createElement('style');
+  css.textContent=`
+.top h1,.tag{display:none}
+.top{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;justify-content:flex-end;pointer-events:none}
+.top #gear{pointer-events:auto;background:rgba(20,22,26,.6);border-color:transparent}
+.wrap{padding-top:0}
+#menu>.card:not(#onl){display:none}
+#hero{position:relative;height:440px;margin:0 -14px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
+#hboard{position:absolute;left:50%;top:128px;width:360px;aspect-ratio:1;transform:translateX(-50%) perspective(620px) rotateX(40deg);transform-origin:50% 0;display:grid;grid-template-columns:repeat(8,1fr);box-shadow:0 0 60px rgba(229,72,77,.18);border:1px solid #2b2e36}
+#hboard div{display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1}
+#hboard .l{background:#23262d}#hboard .d{background:#15171b}
+#hboard .w{color:#eceef2;text-shadow:0 2px 0 #000,0 0 12px rgba(255,255,255,.25)}
+#hboard .b{color:var(--acc);text-shadow:0 2px 0 #000,0 0 14px var(--accsh)}
+#hboard .hl{box-shadow:inset 0 0 0 2px rgba(229,72,77,.7),inset 0 0 18px rgba(229,72,77,.35)}
+#htitle{position:absolute;left:0;right:0;top:44px;text-align:center;z-index:3}
+#htitle b{display:block;font-size:46px;letter-spacing:14px;padding-left:14px;font-weight:700;color:var(--text);text-shadow:0 4px 24px rgba(0,0,0,.8)}
+#htitle b i{font-style:normal;color:var(--acc)}
+#htitle span{display:block;margin-top:6px;font-size:11px;letter-spacing:5px;color:var(--dim)}
+#mact{margin-top:-40px;position:relative;z-index:4}
+#menu #mplay{min-height:58px;font-size:18px;letter-spacing:3px;text-transform:uppercase;border:0;border-radius:14px;background:linear-gradient(180deg,var(--acc),var(--acc2));box-shadow:0 10px 26px var(--accsh);margin:0 0 10px}
+#mlv{display:flex;justify-content:center;gap:26px;margin:0 0 16px}
+#mlv button{width:auto;margin:0;padding:6px 2px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--dim);font-size:13px;letter-spacing:3px;text-transform:uppercase}
+#mlv button.on{color:#fff;border-bottom-color:var(--acc)}
+#mrow{display:flex;gap:10px}
+#mrow button{margin:0;min-height:54px;background:transparent;border:1px solid #3a3e48;border-radius:14px;color:var(--text);font-size:14px;letter-spacing:2px;text-transform:uppercase}
+#mrow button:active{border-color:var(--acc);background:rgba(229,72,77,.08)}
+#mprof{width:auto;margin:16px auto 0;padding:8px 14px;background:none;border:0;color:var(--dim);font-size:13px;letter-spacing:2px;text-transform:uppercase;display:block}
+`;
+  document.head.appendChild(css);
+
+  const FEN='r1bq1rk1/ppp2ppp/2n2n2/3pp3/1bPP4/2N1PN2/PP3PPP/R1BQKB1R';
+  const G2={p:'\u265F',n:'\u265E',b:'\u265D',r:'\u265C',q:'\u265B',k:'\u265A'};
+  const hero=document.createElement('div');hero.id='hero';
+  const bd=document.createElement('div');bd.id='hboard';
+  FEN.split('/').forEach((row,r)=>{let f=0;for(const ch of row){if(ch>='1'&&ch<='8'){for(let k=0;k<+ch;k++){mk(r,f++,'');}}else mk(r,f++,ch);}});
+  function mk(r,f,ch){const d=document.createElement('div');d.className=((r+f)%2?'d':'l')+(ch?(ch===ch.toLowerCase()?' b':' w'):'');
+    if(ch)d.textContent=G2[ch.toLowerCase()]+'\uFE0E';
+    if((r===4&&f===2)||(r===5&&f===2))d.classList.add('hl');
+    bd.appendChild(d);}
+  hero.appendChild(bd);
+  const t=document.createElement('div');t.id='htitle';t.innerHTML='<b>CH<i>E</i>SS</b><span>PLAY \u00B7 ONLINE \u00B7 VS COMPUTER</span>';
+  hero.appendChild(t);
+
+  const act=document.createElement('div');act.id='mact';
+  const play=document.createElement('button');play.id='mplay';play.className='pri';play.type='button';play.textContent='play the computer';play.onclick=()=>startCpu();
+  const lv=document.createElement('div');lv.id='mlv';
+  [['easy',1],['medium',2],['hard',3]].forEach(([n,v])=>{const b=document.createElement('button');b.type='button';b.dataset.v=v;b.textContent=n;b.onclick=()=>{lvl(v);sync();};lv.appendChild(b);});
+  const row=document.createElement('div');row.id='mrow';
+  [['2 players',()=>startLocal()],['online',()=>showOnline()]].forEach(([n,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=fn;row.appendChild(b);});
+  const pf=document.createElement('button');pf.id='mprof';pf.type='button';pf.onclick=()=>showProf(true);
+  act.append(play,lv,row,pf);
+  const menu=$m('menu');menu.insertBefore(act,menu.firstChild);
+  document.querySelector('.wrap').insertBefore(hero,document.querySelector('.wrap').firstChild);
+  function sync(){lv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===G.lv));const n=$m('pnm');pf.textContent=n&&n.textContent?n.textContent:'set up your profile';}
+  sync();setInterval(sync,1500);
+  const _gm=window.goMenu;window.goMenu=function(){_gm();sync();};
+})();
+
+ </script>

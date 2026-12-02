@@ -138,10 +138,13 @@ button.on{background:linear-gradient(180deg,var(--acc),var(--acc2));color:#fff}
  body.online-mode #game>.row{gap:4px;margin-top:3px}
  body.online-mode #game>.row button{padding:7px 6px;margin:3px 0;font-size:13px}
 }
+@media(max-width:600px) and (max-height:760px){body:not(.online-mode):not(.mopen) .top{padding-top:6px;height:42px}body:not(.online-mode):not(.mopen) .wrap{padding:2px 10px 8px}body:not(.online-mode):not(.mopen) .pl{margin:3px 1px;padding:4px 8px;min-height:32px}body:not(.online-mode):not(.mopen) #board{width:min(100%,calc(100dvh - 300px));max-width:452px;margin:0 auto}}
+#hubl{position:fixed;left:10px;top:10px;z-index:5;font:12px sans-serif;letter-spacing:1px;color:#9a9aa5;text-decoration:none;border:1px solid #333;padding:6px 9px;border-radius:8px;background:#1b1d23}body:not(.mopen) #hubl{display:none}
 </style></head><body>
 <div class="top"><h1>CH<b>E</b>SS</h1><button id="gear" class="alt" onclick="showOpts(true)" aria-label="options">&#9881;&#xFE0E;</button></div>
 <div class="wrap">
 <div class="tag">PLAY · ONLINE · VS COMPUTER</div>
+<a id="hubl" href="../games/">&lsaquo; games</a>
 <div id="menu">
  <div class="card"><button id="pbtn" class="alt" onclick="showProf(true)"><i class="av" id="pav"></i><span id="pnm">set up your profile</span></button></div>
  <div class="card"><div class="lbl">vs computer</div>
